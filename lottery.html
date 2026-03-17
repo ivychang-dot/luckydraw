@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抽籤吧！</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #FFF0F5;
+            color: #333;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #FF69B4;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FFF;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .mode-selector {
+            margin-bottom: 20px;
+        }
+        .mode-selector button {
+            background-color: #FF69B4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: background-color 0.3s;
+        }
+        .mode-selector button:hover {
+            background-color: #FF1493;
+        }
+        .mode-selector button.active {
+            background-color: #FF1493;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #FF69B4;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #FF69B4;
+            border-radius: 10px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            background-color: #FF69B4;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.2em;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #FF1493;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 1.5em;
+            color: #FF1493;
+            font-weight: bold;
+        }
+        .hidden {
+            display: none;
+        }
+        .emoji {
+            font-size: 2em;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎉 抽籤吧！ 🎉</h1>
+    <div class="container">
+        <div class="mode-selector">
+            <button id="numberMode" class="active">數字抽籤</button>
+            <button id="optionMode">選項抽籤</button>
+        </div>
+        
+        <div id="numberSection">
+            <div class="input-group">
+                <label for="minNum">最小數字:</label>
+                <input type="number" id="minNum" value="1">
+            </div>
+            <div class="input-group">
+                <label for="maxNum">最大數字:</label>
+                <input type="number" id="maxNum" value="10">
+            </div>
+        </div>
+        
+        <div id="optionSection" class="hidden">
+            <div class="input-group">
+                <label for="options">輸入選項 (用逗號分隔):</label>
+                <textarea id="options" placeholder="例如: 吃披薩,看電影,睡覺"></textarea>
+            </div>
+        </div>
+        
+        <button id="drawButton">抽籤！ 🎲</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const numberModeBtn = document.getElementById('numberMode');
+        const optionModeBtn = document.getElementById('optionMode');
+        const numberSection = document.getElementById('numberSection');
+        const optionSection = document.getElementById('optionSection');
+        const drawButton = document.getElementById('drawButton');
+        const resultDiv = document.getElementById('result');
+
+        numberModeBtn.addEventListener('click', () => {
+            numberModeBtn.classList.add('active');
+            optionModeBtn.classList.remove('active');
+            numberSection.classList.remove('hidden');
+            optionSection.classList.add('hidden');
+        });
+
+        optionModeBtn.addEventListener('click', () => {
+            optionModeBtn.classList.add('active');
+            numberModeBtn.classList.remove('active');
+            optionSection.classList.remove('hidden');
+            numberSection.classList.add('hidden');
+        });
+
+        drawButton.addEventListener('click', () => {
+            if (numberModeBtn.classList.contains('active')) {
+                const min = parseInt(document.getElementById('minNum').value);
+                const max = parseInt(document.getElementById('maxNum').value);
+                if (min > max) {
+                    resultDiv.textContent = '最小數字不能大於最大數字哦！ 😅';
+                    return;
+                }
+                const randomNum = Math.floor(Math.random() * (max - min + 1)) + min;
+                resultDiv.innerHTML = `抽到的數字是: <span class="emoji">${randomNum}</span> 🎉`;
+            } else {
+                const optionsText = document.getElementById('options').value.trim();
+                if (!optionsText) {
+                    resultDiv.textContent = '請輸入選項哦！ 😊';
+                    return;
+                }
+                const options = optionsText.split(',').map(opt => opt.trim()).filter(opt => opt);
+                if (options.length === 0) {
+                    resultDiv.textContent = '請輸入有效的選項哦！ 😊';
+                    return;
+                }
+                const randomIndex = Math.floor(Math.random() * options.length);
+                const selectedOption = options[randomIndex];
+                resultDiv.innerHTML = `抽到的選項是: <span class="emoji">${selectedOption}</span> 🎉`;
+            }
+        });
+    </script>
+</body>
+</html>
